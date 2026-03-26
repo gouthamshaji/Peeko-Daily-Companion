@@ -59,6 +59,100 @@ const App = {
     }
   },
 
+  exportMedicalReport() {
+    const last7 = AppData.history.slice(-7);
+    const modal = document.getElementById('report-modal');
+    
+    modal.innerHTML = `
+      <div class="report-overlay" id="report-overlay" onclick="if(event.target===this)App.closeReportModal()">
+        <div class="report-modal">
+          <div class="report-header">
+            <span class="report-brand">Peeko Clinical</span>
+            <div style="text-align:right">
+              <div style="font-size:12px;font-weight:900;color:var(--text)">Behavioral Summary</div>
+              <div style="font-size:10px;color:var(--text-light)">Generated: ${new Date().toLocaleDateString('en-IN')}</div>
+            </div>
+          </div>
+          
+          <div class="report-body">
+            <div class="report-section">
+              <div class="report-label">Subject Profile</div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:40px;height:40px;background:#E8F6FA;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">👶</div>
+                <div>
+                  <div style="font-size:15px;font-weight:900;color:var(--text)">${AppData.baby.name}</div>
+                  <div style="font-size:12px;color:var(--text-mid)">Age: ${AppData.baby.age} • Gender: Male</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <div class="report-label">7-Day Behavior Trend <span>(Last 7 Days)</span></div>
+              <div class="behavior-grid">
+                ${last7.map((h, i) => `
+                  <div class="grid-col">
+                    <div class="grid-dot ${h.sleep}"></div>
+                    <div class="grid-dot ${h.feeding}"></div>
+                    <div class="grid-day-label">D${i+1}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="margin-top:16px;display:flex;gap:12px;font-size:10px;font-weight:700;color:var(--text-light)">
+                <span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#3DB87A;display:inline-block"></i> Good</span>
+                <span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#F5A623;display:inline-block"></i> Uneven</span>
+                <span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#E8394A;display:inline-block"></i> Disturbed</span>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <div class="report-label">Engine Analysis</div>
+              <div style="font-size:13px;color:var(--text-mid);line-height:1.6">
+                <strong>Observation:</strong> Persistent sleep disruption detected (4/7 days). Feeding pattern remains within normal variance.<br><br>
+                <strong>Recommendation:</strong> Rule out silent reflux or discomfort. Maintain consistent sleep hygiene.
+              </div>
+            </div>
+
+            <div class="report-section">
+              <div class="report-label">Parent's Notes</div>
+              <textarea class="report-note-box" placeholder="e.g., Aarav has been pulling his ears more than usual today..."></textarea>
+            </div>
+          </div>
+
+          <div class="report-footer">
+            <button class="close-report-btn" onclick="App.closeReportModal()">✕</button>
+            <button class="share-btn" onclick="App.simulatedShare()">Share with Pediatrician</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    setTimeout(() => {
+      document.getElementById('report-overlay').classList.add('open');
+    }, 10);
+  },
+
+  closeReportModal() {
+    const overlay = document.getElementById('report-overlay');
+    if (overlay) {
+      overlay.classList.remove('open');
+      setTimeout(() => overlay.parentElement.innerHTML = '', 400);
+    }
+  },
+
+  simulatedShare() {
+     const btn = document.querySelector('.share-btn');
+     const originalText = btn.innerHTML;
+     btn.innerHTML = '✨ Preparing Report...';
+     btn.style.opacity = '0.7';
+     btn.disabled = true;
+
+     setTimeout(() => {
+       btn.innerHTML = '✅ Sent to Doctor!';
+       btn.style.background = '#3DB87A';
+       setTimeout(() => this.closeReportModal(), 1500);
+     }, 1800);
+  },
+
   // ── RENDER ALL SCREENS ──
   render() {
     const app = document.getElementById('app');
@@ -256,7 +350,7 @@ const App = {
     const sc = document.getElementById('summary-card');
     sc.className = 'summary-card fade-in';
     sc.innerHTML = `
-      <div class="summary-title">Today's Overview</div>
+      <div class="summary-title">Today's Overview ${AppData.history.length >= 3 ? '<span class="trend-label">📈 Tracking Trends</span>' : ''}</div>
       <div class="summary-metrics">
         <div class="metric-item">
           <div class="metric-icon-wrap sleep">🌙</div>
@@ -369,17 +463,28 @@ const App = {
         <div class="tip-card-text">${ins.tip.text}</div>
       </div>
 
-      <div class="section-header" style="padding:16px 0 10px">
+      ${ins.urgent ? `
+        <div class="section-divider" style="margin:22px 0 16px"></div>
+        <button class="checkin-btn" style="background:#F2F0FF;color:var(--purple);box-shadow:none;border:1.5px dashed var(--purple)" onclick="App.exportMedicalReport()">
+           🩺 Export clinical report for Doctor
+        </button>
+        <p style="font-size:11px;color:var(--text-light);text-align:center;margin-top:8px;font-weight:600">Generated based on Aarav's 7-day trends</p>
+      ` : ''}
+
+      <div class="section-header" style="padding:22px 0 10px">
         <div class="section-title">Shop Recommendations</div>
       </div>
-      <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch">
+      <div class="products-scroll" style="padding:0;overflow:visible;display:flex;gap:12px;overflow-x:auto;">
         ${products.map(p => `
           <div class="product-card" style="flex-shrink:0;width:150px" onclick="App.showScreen('product',{product:'${p.id}'})">
             <div class="product-img-wrap"><img class="product-img" src="${p.img}" alt="${p.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:40px\\'>${ins.products==='sleep'?'🛌':'🍼'}</span>'"/></div>
             <div class="product-info">
               <div class="product-name">${p.name}</div>
               <div class="product-brand">${p.brand}</div>
-              <div><span class="product-price">₹${p.price}</span><span class="product-badge">${p.discount}% off</span></div>
+              <div class="product-price-row">
+                <span class="product-price">₹${p.price}</span>
+                <span class="product-badge">${p.discount}% off</span>
+              </div>
             </div>
           </div>`).join('')}
       </div>
@@ -514,6 +619,15 @@ const App = {
       btn.classList.add('shake');
       return;
     }
+    
+    // PERSIST TO HISTORY
+    AppData.history.push({
+      date: new Date(),
+      sleep: s,
+      feeding: f,
+      mood: (s === 'good' && (f === 'good' || !f)) ? 'happy' : 'unsettled'
+    });
+
     this.closeSheet();
     // Show success
     const overlay = document.getElementById('success-overlay');
