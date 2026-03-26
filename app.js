@@ -20,21 +20,27 @@ const App = {
   },
 
   // ── NAVIGATION ──
-  showScreen(id, data = {}) {
+  showScreen(id, data = {}, isBack = false) {
     const prev = document.querySelector('.screen.active');
     if (prev && prev.id !== 'screen-' + id) {
       prev.classList.remove('active');
       prev.classList.add('exit');
       setTimeout(() => prev.classList.remove('exit'), 280);
     }
-    if (id === 'home') {
-      this.screenHistory = [];
-    } else {
-      this.screenHistory.push(this.currentScreen);
+    if (!isBack) {
+      if (id === 'home') {
+        this.screenHistory = [];
+      } else {
+        this.screenHistory.push({
+          id: this.currentScreen, 
+          data: { product: this.selectedProduct, insight: this.selectedInsight }
+        });
+      }
     }
     this.currentScreen = id;
-    this.selectedProduct = data.product || null;
-    this.selectedInsight = data.insight || null;
+    if (data.product !== undefined) this.selectedProduct = data.product;
+    if (data.insight !== undefined) this.selectedInsight = data.insight;
+    
     const next = document.getElementById('screen-' + id);
     if (next) {
       if (id === 'dashboard')      this.refreshDashboard();
@@ -46,7 +52,11 @@ const App = {
 
   goBack() {
     const prev = this.screenHistory.pop();
-    this.showScreen(prev || 'home');
+    if (prev) {
+      this.showScreen(prev.id, prev.data, true);
+    } else {
+      this.showScreen('home', {}, true);
+    }
   },
 
   // ── RENDER ALL SCREENS ──

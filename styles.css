@@ -262,8 +262,8 @@ html, body {
 
 /* ── SUMMARY CARD ── */
 .summary-card {
-  margin: -22px 16px 14px; background: #fff; border-radius: var(--radius);
-  padding: 18px 16px; box-shadow: var(--shadow); z-index: 10; position: relative;
+  margin: -24px 16px 14px; background: #fff; border-radius: var(--radius);
+  padding: 26px 16px 18px; box-shadow: var(--shadow); z-index: 20; position: relative;
 }
 .summary-title {
   font-size: 11px; font-weight: 900; color: var(--text-light);
