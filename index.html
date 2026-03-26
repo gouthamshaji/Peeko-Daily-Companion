@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <title>Peeko – Daily Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div id="app">
+    <!-- Screens injected by JS -->
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="notification-banner" class="notification-banner hidden">
+    <div class="notif-icon">🌙</div>
+    <div class="notif-text">
+      <div class="notif-title">How was Aarav's sleep today?</div>
+      <div class="notif-sub">Tap to do a quick check-in</div>
+    </div>
+    <button class="notif-cta" onclick="App.openCheckIn()">Check In</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
